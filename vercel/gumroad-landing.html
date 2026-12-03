@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<style>
+:root{--paper:#fdfbf7;--ink:#2d2d2d;--yellow:#fff1a8;--red:#f34f5f;--blue:#dbe9ff}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);background-image:radial-gradient(#e5e0d8 1px,transparent 1px);background-size:18px 18px;font:20px/1.45 Georgia,serif}.wrap{max-width:900px;margin:0 auto;padding:35px 22px}.nav{display:flex;justify-content:space-between;align-items:center;border:3px solid var(--ink);border-radius:28px;padding:12px 20px;background:#fff;box-shadow:6px 6px 0 var(--ink)}.brand{font:bold 32px Georgia,serif}.brand i{color:var(--red);font-style:normal}.hero{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center;padding:80px 0}.kicker{color:#2557a7}.hero h1{font:bold clamp(48px,8vw,80px)/.95 Georgia,serif;margin:12px 0 20px}.hero h1 span{border-bottom:7px solid var(--red)}.note{background:var(--yellow);border:3px solid var(--ink);border-radius:18px;padding:18px;box-shadow:7px 7px 0 var(--ink)}.art{border:3px solid var(--ink);border-radius:22px;padding:25px;background:var(--blue);box-shadow:10px 10px 0 var(--ink);transform:rotate(2deg)}.window{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:18px;transform:rotate(-4deg)}.msg{border:2px solid var(--ink);border-radius:10px;padding:12px;margin:12px 0}.answer{background:#e4f4ea;margin-left:25px}.buy{border:3px solid var(--ink);border-radius:6px;background:var(--yellow);box-shadow:5px 5px 0 var(--ink);padding:12px 20px;font:bold 20px Georgia,serif;cursor:pointer}.buy:disabled{opacity:.45;cursor:not-allowed}.fine{font-size:15px;color:#6d6a63}@media(max-width:700px){.hero{grid-template-columns:1fr;padding:55px 0}.art{max-width:550px;margin:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="nav"><span class="brand">EyAy<i>.</i></span><span>Copilote IA pour le web</span></nav>
+  <section class="hero">
+    <div>
+      <div class="kicker">Une licence individuelle</div>
+      <h1><span>Demandez.</span><br>Comprenez.<br>Avancez.</h1>
+      <p data-gumroad-field="description">EyAy vous aide à analyser, reformuler et résumer ce qui compte, directement dans votre navigateur.</p>
+      <div class="note">Gemini, OpenAI, DeepSeek ou autre API compatible : vous choisissez votre modèle.</div>
+      <p class="fine">Activation sur un appareil · mises à jour incluses · paiement sécurisé par Gumroad</p>
+    </div>
+    <div class="art"><div class="window">
+      <div class="msg">Résume cette page en trois idées.</div>
+      <div class="msg answer">Les points essentiels sont identifiés.<br>Le contexte est conservé.<br>Vous pouvez agir.</div>
+    </div></div>
+  </section>
+  <section style="text-align:center">
+    <h2 data-gumroad-field="name">EyAy</h2>
+    <p><strong data-gumroad-field="price">20 €</strong></p>
+    <label class="fine" style="display:block;margin:18px auto;max-width:560px;text-align:left"><input id="retract" type="checkbox" required> Je demande l’accès immédiat au logiciel numérique et reconnais que son exécution commence avant la fin du délai de rétractation. Je conserve les garanties légales applicables.</label>
+    <button id="buy" class="buy" type="button" disabled>Obtenir EyAy</button>
+    <p class="fine">En achetant, vous acceptez les <a href="https://eyay.xyz/conditions" target="_blank">conditions d’utilisation</a>.</p>
+  </section>
+</main>
+<script>
+const c=document.getElementById('retract'),b=document.getElementById('buy');
+c.addEventListener('change',()=>b.disabled=!c.checked);
+b.addEventListener('click',()=>{if(c.checked)parent.postMessage({type:'gumroad:checkout',params:{}},'*')});
+</script>
+</body>
+</html>

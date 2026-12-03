@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/api/gumroad/webhook", "destination": "/api/webhooks/gumroad" },
+    { "source": "/api/paddle/webhook", "destination": "/api/webhooks/paddle" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/merci", "destination": "/merci.html" },
+    { "source": "/remboursement", "destination": "/remboursement.html" },
+    { "source": "/conditions", "destination": "/conditions.html" },
+    { "source": "/confidentialite", "destination": "/confidentialite.html" }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/cleanup-usage",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}

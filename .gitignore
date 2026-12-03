@@ -1,0 +1,11 @@
+target/
+dist/
+vercel/node_modules/
+vercel/.env*
+!.env.example
+vercel/.vercel/
+ADMIN_ACCESS.txt
+EyAy.exe
+*.zip
+*.pfx
+*.key

@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+        background: linear-gradient(135deg, #00040f 0%, #001233 60%, #0d0d2b 100%);
+        min-height: 100vh;
+        padding: 24px 16px;
+        overflow-x: auto;
+      }
+      h1 {
+        font-size: 22px; font-weight: 700;
+        background: linear-gradient(90deg, #00f6ff 0%, #7de7eb 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 4px;
+      }
+      .subtitle { font-size: 13px; color: rgba(255,255,255,0.45); margin-bottom: 24px; }
+
+      /* Glass cards */
+      .card {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(0, 246, 255, 0.1);
+        border-radius: 20px;
+        padding: 22px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        transition: box-shadow 0.3s, border-color 0.3s;
+      }
+      .card:hover {
+        box-shadow: 0 12px 40px rgba(0,246,255,0.06);
+        border-color: rgba(0, 246, 255, 0.18);
+      }
+      .card h2 { font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.9); margin-bottom: 16px; }
+
+      label { display: block; font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; font-weight: 500; }
+      input, textarea, select {
+        width: 100%; padding: 8px 10px; border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.05); color: #e5e7eb;
+        font-size: 13px; font-family: inherit; outline: none;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
+      input:focus, textarea:focus, select:focus {
+        border-color: rgba(0, 246, 255, 0.45);
+        background: rgba(0, 246, 255, 0.04);
+      }
+      select option { background: #001233; color: #e5e7eb; }
+      textarea { min-height: 64px; resize: vertical; }
+      .form-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+      .form-row .field { flex: 1; min-width: 160px; }
+      .form-row .field.wide { flex: 2; min-width: 240px; }
+
+      /* Buttons */
+      .btn {
+        padding: 7px 14px; border-radius: 10px; border: none; cursor: pointer;
+        font-size: 13px; font-weight: 600; font-family: inherit;
+        transition: opacity 0.15s, transform 0.1s;
+      }
+      .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+      .btn:active { transform: translateY(0); }
+      .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+      .btn-primary {
+        background: linear-gradient(90deg, #00b4d8, #00f6ff);
+        color: #00040f;
+        border: none;
+      }
+      .btn-danger  { background: rgba(220,38,38,0.8);  color: #fff; border: 1px solid rgba(220,38,38,0.4); }
+      .btn-warning { background: rgba(217,119,6,0.8);  color: #fff; border: 1px solid rgba(217,119,6,0.4); }
+      .btn-success { background: rgba(22,163,74,0.8);  color: #fff; border: 1px solid rgba(22,163,74,0.4); }
+      .btn-ghost   { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.1); }
+
+      /* Tags */
+      .tag {
+        display: inline-block; padding: 2px 8px; border-radius: 5px;
+        font-size: 11px; font-weight: 600;
+      }
+      .tag-ok   { background: rgba(22,163,74,.2);  color: #4ade80; border: 1px solid rgba(22,163,74,0.3); }
+      .tag-warn { background: rgba(217,119,6,.2);  color: #fbbf24; border: 1px solid rgba(217,119,6,0.3); }
+      .tag-err  { background: rgba(220,38,38,.2);  color: #f87171; border: 1px solid rgba(220,38,38,0.3); }
+      .tag-gray { background: rgba(255,255,255,.07); color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.1); }
+
+      /* Table */
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th { text-align: left; font-size: 11px; color: rgba(0,246,255,0.55); padding: 0 8px 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+      td { padding: 10px 8px; border-top: 1px solid rgba(255,255,255,0.06); vertical-align: top; color: rgba(255,255,255,0.8); }
+      tr:hover td { background: rgba(0,246,255,0.03); }
+      .mono { font-family: 'Courier New', monospace; font-size: 12px; letter-spacing: .03em; color: rgba(0,246,255,0.7); }
+      .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+      /* Login */
+      #login-wrap { max-width: 380px; margin: 80px auto 0; }
+      #login-wrap h1 { text-align: center; margin-bottom: 8px; }
+      #login-wrap .subtitle { text-align: center; margin-bottom: 24px; }
+      #app { display: none; }
+
+      /* Flash */
+      .flash {
+        position: fixed; bottom: 20px; right: 20px; padding: 10px 16px;
+        border-radius: 12px; font-size: 13px; font-weight: 500;
+        box-shadow: 0 4px 20px rgba(0,0,0,.5); z-index: 999;
+        transition: opacity .3s; backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.15);
+      }
+      .flash-ok  { background: rgba(0,246,255,0.12); color: #4ade80; border-color: rgba(0,246,255,0.2); }
+      .flash-err { background: rgba(69,10,10,0.9); color: #f87171; }
+
+      .reveal-btn {
+        background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.35);
+        font-size: 11px; padding: 0 4px; text-decoration: underline;
+      }
+      .reveal-btn:hover { color: rgba(255,255,255,0.65); }
+
+      .edit-inline { display: none; margin-top: 6px; }
+      .edit-inline.open { display: block; }
+      .edit-inline textarea { min-height: 48px; }
+
+      .empty { color: rgba(255,255,255,0.3); font-size: 13px; padding: 20px 8px; text-align: center; }
+
+      /* KPI Cards */
+      .kpi-card {
+        background: rgba(0,246,255,0.04);
+        border: 1px solid rgba(0,246,255,0.12);
+        border-radius: 16px;
+        padding: 16px 18px;
+        transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      }
+      .kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0,246,255,0.08);
+        border-color: rgba(0,246,255,0.22);
+      }
+      .kpi-label { font-size: 11px; color: rgba(0,246,255,0.6); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+      .kpi-value { font-size: 24px; font-weight: 700; color: #fff; }
+
+      /* Time remaining badge */
+      .time-remaining {
+        font-size: 12px; color: rgba(255,255,255,0.7);
+        font-weight: 500; font-variant-numeric: tabular-nums;
+      }
+
+      /* Paris clock */
+      .paris-clock-widget { text-align: right; line-height: 1.3; }
+      .paris-clock-time { font-size: 20px; font-weight: 700; color: #00f6ff; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+      .paris-clock-date { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+      /* Notification badge */
+      .notif-badge {
+        position: absolute; top: -6px; right: -6px;
+        background: #ef4444; color: #fff;
+        border-radius: 50%; min-width: 18px; height: 18px;
+        font-size: 10px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+        padding: 0 3px; pointer-events: none;
+      }
+
+      /* Notification item */
+      .notif-item {
+        padding: 10px 12px; border-radius: 10px; margin-bottom: 8px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        font-size: 13px; color: rgba(255,255,255,0.8);
+      }
+      .notif-item:last-child { margin-bottom: 0; }
+      .notif-item.notif-warn { border-left: 3px solid rgba(251,191,36,0.7); }
+      .notif-item.notif-err  { border-left: 3px solid rgba(248,113,113,0.7); }
+
+      /* Created key box */
+      #created-key-box {
+        padding: 8px 12px;
+        background: rgba(0,246,255,0.06);
+        border: 1px solid rgba(0,246,255,0.25);
+        border-radius: 10px;
+        font-size: 13px;
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        align-items: flex-start;
+      }
+      #created-key-warning {
+        margin-top: 6px;
+        padding: 8px 12px;
+        background: rgba(239,68,68,0.15);
+        border: 1px solid rgba(239,68,68,0.5);
+        border-radius: 8px;
+        color: #fca5a5;
+        font-size: 12px;
+        font-weight: 600;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      /* Slot row inputs */
+      .slot-row input { width: auto; }
+
+      /* ── Table containers: horizontal scroll ─────────────────────────────── */
+      #keys-container,
+      #usage-by-user-container,
+      #promo-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+      /* ── Mobile ──────────────────────────────────────────────────────────── */
+      @media (max-width: 640px) {
+        body { padding: 12px 10px; overflow-x: hidden; }
+        .card { padding: 14px 12px; border-radius: 14px; }
+        h1 { font-size: 18px; }
+        #login-wrap { margin-top: 28px; }
+        .paris-clock-widget { display: none; }
+        .flash { left: 10px; right: 10px; }
+        /* Prevent iOS auto-zoom on input focus */
+        input, textarea, select { font-size: 16px; }
+        .form-row .field,
+        .form-row .field.wide { min-width: 100%; flex: 1 1 100%; }
+        .slot-row { flex-direction: column !important; align-items: stretch !important; }
+        .slot-row input { width: 100% !important; }
+        .btn { min-height: 44px; }
+        #kpi-cards { grid-template-columns: repeat(2, 1fr) !important; }
+        .actions { flex-direction: column; }
+        .actions .btn { width: 100%; }
+      }
+
+      /* ── Light theme ─────────────────────────────────────────────────────── */
+      body.light {
+        background: linear-gradient(135deg, #e8f4f8 0%, #dbeafe 50%, #ede9fe 100%);
+      }
+      body.light h1 { -webkit-text-fill-color: unset; color: #0c4a6e; }
+      body.light .paris-clock-time { color: #0284c7; -webkit-text-fill-color: unset; }
+      body.light .subtitle,
+      body.light .paris-clock-date { color: #64748b; }
+      body.light .card {
+        background: rgba(255,255,255,0.85);
+        border-color: rgba(2,132,199,0.18);
+        box-shadow: 0 4px 24px rgba(2,132,199,0.08);
+      }
+      body.light .card:hover { box-shadow: 0 8px 32px rgba(2,132,199,0.15); border-color: rgba(2,132,199,0.28); }
+      body.light .card h2 { color: #0c4a6e; }
+      body.light label { color: #475569; }
+      body.light input,
+      body.light textarea,
+      body.light select {
+        background: rgba(255,255,255,0.9);
+        border-color: rgba(100,116,139,0.3);
+        color: #1e293b;
+      }
+      body.light input::placeholder,
+      body.light textarea::placeholder { color: #94a3b8; }
+      body.light input:focus,
+      body.light textarea:focus,
+      body.light select:focus { border-color: rgba(2,132,199,0.55); background: #fff; }
+      body.light select option { background: #fff; color: #1e293b; }
+      body.light table th { color: #0284c7; }
+      body.light table td { color: #334155 !important; border-top-color: rgba(0,0,0,0.06); }
+      body.light table td > span[style] { color: #64748b !important; }
+      body.light tr:hover td { background: rgba(2,132,199,0.04); }
+      body.light .mono { color: #0369a1; }
+      body.light .tag-ok   { color: #15803d; background: rgba(22,163,74,.1);  border-color: rgba(22,163,74,0.22); }
+      body.light .tag-warn { color: #b45309; background: rgba(217,119,6,.1);  border-color: rgba(217,119,6,0.22); }
+      body.light .tag-err  { color: #b91c1c; background: rgba(220,38,38,.1);  border-color: rgba(220,38,38,0.22); }
+      body.light .tag-gray { background: rgba(0,0,0,0.05); color: #64748b; border-color: rgba(0,0,0,0.1); }
+      body.light .btn-ghost {
+        background: rgba(2,132,199,0.07);
+        color: #0369a1;
+        border-color: rgba(2,132,199,0.22);
+      }
+      body.light .empty { color: #94a3b8; }
+      body.light .reveal-btn { color: #94a3b8; }
+      body.light .reveal-btn:hover { color: #64748b; }
+      body.light .kpi-card { background: rgba(255,255,255,0.9); border-color: rgba(2,132,199,0.18); }
+      body.light .kpi-label { color: #0369a1; }
+      body.light .kpi-value { color: #0c4a6e; }
+      body.light .time-remaining { color: #475569; }
+      body.light .notif-item {
+        background: rgba(255,255,255,0.8);
+        border-color: rgba(0,0,0,0.08);
+        color: #334155;
+      }
+      body.light #created-key-warning {
+        color: #b91c1c;
+        background: rgba(239,68,68,0.07);
+        border-color: rgba(239,68,68,0.28);
+      }
+      body.light #promo-price-preview { color: #64748b !important; }
+    </style>
+  </head>
+  <body>
+
+    <!-- LOGIN -->
+    <div id="login-wrap">
+      <div class="card">
+        <div style="text-align:center;margin-bottom:20px">
+          <h1 style="margin-bottom:6px">Admin</h1>
+          <p class="subtitle">Panneau d'administration</p>
+        </div>
+        <div style="margin-bottom:16px">
+          <label>Mot de passe</label>
+          <input type="password" id="admin-secret" placeholder="Mot de passe admin" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" id="login-btn">Se connecter</button>
+        <div id="login-error" style="margin-top:10px;color:#f87171;font-size:12px;display:none"></div>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+        <div>
+          <h1>Admin</h1>
+          <p class="subtitle">Panneau d'administration</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <div class="paris-clock-widget">
+            <div class="paris-clock-time" id="paris-time">--:--:--</div>
+            <div class="paris-clock-date" id="paris-date">--/--/----</div>
+          </div>
+          <button class="btn btn-ghost" id="notif-btn" style="position:relative">
+            🔔 Alertes
+            <span class="notif-badge" id="notif-badge" style="display:none">0</span>
+          </button>
+          <button class="btn btn-ghost" id="theme-btn" aria-label="Changer de thème">☀️ Clair</button>
+          <button class="btn btn-ghost" id="logout-btn">Déconnexion</button>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS PANEL -->
+      <div class="card" id="notif-panel" style="display:none;border-left:3px solid rgba(251,191,36,0.6)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <h2 style="margin-bottom:0">🔔 Alertes</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" id="refresh-notif-btn" style="font-size:12px">↺ Actualiser</button>
+            <button class="btn btn-danger" id="clear-notif-btn" style="font-size:12px">Tout effacer</button>
+          </div>
+        </div>
+        <div id="notif-list"><div class="empty">Aucune alerte.</div></div>
+      </div>
+
+      <!-- CREATE KEY -->
+      <div class="card">
+        <h2>Créer une nouvelle clé</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Nom *</label>
+            <input type="text" id="new-name" />
+          </div>
+          <div class="field wide">
+            <label>Configuration IA</label>
+            <input type="text" value="OpenAI · gpt-6-sol · clé serveur" disabled />
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:12px">
+          <div class="field">
+            <label>Validité – Jours *</label>
+            <input type="number" id="new-validity-days" value="30" min="0" placeholder="Jours" />
+          </div>
+          <div class="field">
+            <label>Heures</label>
+            <input type="number" id="new-validity-hours" value="0" min="0" max="23" placeholder="Heures" />
+          </div>
+          <div class="field">
+            <label>Minutes</label>
+            <input type="number" id="new-validity-minutes" value="0" min="0" max="59" placeholder="Minutes" />
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:12px">
+          <div class="field wide">
+            <label>Clé personnalisée (optionnelle)</label>
+            <input type="text" id="new-custom-key" style="text-transform:uppercase" />
+          </div>
+          <div class="field">
+            <label>Tag / Groupe (optionnel)</label>
+            <input type="text" id="new-tag" placeholder="Ex: Groupe1" />
+          </div>
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="margin-bottom:8px;display:block">Créneaux de disponibilité (optionnels)</label>
+          <div id="new-slots-list"></div>
+          <button type="button" class="btn btn-ghost" id="add-slot-btn" style="font-size:12px;margin-top:6px">+ Ajouter un créneau</button>
+        </div>
+        <div style="margin-bottom:12px">
+          <label>Prompt (optionnel)</label>
+          <textarea id="new-prompt"></textarea>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="create-btn">Créer la clé</button>
+          <div id="created-key-box">
+            <div>Clé générée : <span id="created-key" class="mono" style="color:#38bdf8"></span></div>
+            <div id="created-key-warning">
+              ⚠️ Attention : copiez et sauvegardez cette clé immédiatement. Elle ne sera plus affichée ensuite. Si vous ne la sauvegardez pas, vous perdrez votre argent.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEYS TABLE -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+          <h2 style="margin-bottom:0">Clés actives</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost" id="refresh-btn" style="font-size:12px">↺ Actualiser</button>
+            <select id="tag-prompt-select" style="font-size:12px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.07);color:inherit;border:1px solid rgba(0,246,255,0.25);outline:none;cursor:pointer">
+              <option value="">— Tag —</option>
+            </select>
+            <button class="btn btn-primary" id="regen-tag-btn" style="font-size:12px" disabled>🔄 Changer Prompt</button>
+            <button class="btn btn-danger" id="clear-tag-prompts-btn" style="font-size:12px" disabled>🗑️ Supprimer tous</button>
+          </div>
+        </div>
+        <div id="keys-container">
+          <div class="empty">Chargement…</div>
+        </div>
+      </div>
+
+      <!-- PROMO CODES -->
+      <div class="card">
+        <h2>Codes Promo</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Code *</label>
+            <input type="text" id="promo-code" placeholder="Ex: PROMO50" style="text-transform:uppercase" />
+          </div>
+          <div class="field">
+            <label>Nombre de séances *</label>
+            <input type="number" id="promo-sessions" value="1" min="1" placeholder="Séances" />
+          </div>
+          <div class="field">
+            <label>Réduction % (0–100) *</label>
+            <input type="number" id="promo-discount" value="10" min="0" max="100" placeholder="%" />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end">
+            <button class="btn btn-primary" id="create-promo-btn">Créer le code promo</button>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:0;margin-bottom:0">
+          <div style="font-size:12px;color:rgba(255,255,255,0.5)" id="promo-price-preview"></div>
+        </div>
+        <div style="margin-top:16px" id="promo-container">
+          <div class="empty">Chargement…</div>
+        </div>
+      </div>
+
+      <!-- PARRAINAGE -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+          <h2 style="margin-bottom:0">💳 Parrainage &amp; Wallets</h2>
+          <button class="btn btn-ghost" id="referral-refresh-btn" style="font-size:12px">↺ Actualiser</button>
+        </div>
+        <!-- Adjust wallet form -->
+        <div style="background:rgba(255,255,255,0.06);border-radius:12px;padding:14px;margin-bottom:16px">
+          <div style="font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:10px;font-weight:500">Ajuster le solde d'un client</div>
+          <div class="form-row" style="margin-bottom:8px">
+            <div class="field">
+              <label>ChatId ou code REF- *</label>
+              <input type="text" id="adjust-wallet-id" placeholder="Ex: 123456789 ou REF-A1B2C3D4" />
+            </div>
+            <div class="field">
+              <label>Montant (€) *</label>
+              <input type="number" id="adjust-wallet-amount" placeholder="Ex: +5 ou -5" step="0.01" />
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <button class="btn btn-primary" id="adjust-wallet-btn">Ajuster</button>
+            </div>
+          </div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.45)">Valeur positive = créditer, valeur négative = débiter. Le solde ne peut pas descendre sous zéro du côté serveur.</div>
+        </div>
+        <div id="referral-container">
+          <div class="empty">Chargement…</div>
+        </div>
+      </div>
+
+      <!-- USAGE DASHBOARD -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <h2 style="margin-bottom:0">Tableau de bord d'usage</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select id="usage-unit" style="width:auto">
+              <option value="hours">Dernières X heures</option>
+              <option value="days">Derniers X jours</option>
+            </select>
+            <select id="usage-window" style="width:auto">
+              <option value="1">1</option>
+              <option value="3">3</option>
+              <option value="6" selected>6</option>
+              <option value="12">12</option>
+              <option value="24">24</option>
+              <option value="48">48</option>
+              <option value="72">72</option>
+            </select>
+            <button class="btn btn-ghost" id="usage-refresh-btn" style="font-size:12px">↺ Rafraîchir</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div id="kpi-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px">
+          <div class="kpi-card">
+            <div class="kpi-label">Coût total ($)</div>
+            <div class="kpi-value" id="kpi-cost-val">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Coût total (€)</div>
+            <div class="kpi-value" id="kpi-cost-eur-val">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total requêtes</div>
+            <div class="kpi-value" id="kpi-requests-val">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Coût inconnu</div>
+            <div class="kpi-value" id="kpi-unknown-val">—</div>
+          </div>
+        </div>
+
+        <!-- Per-user table -->
+        <h3 style="font-size:13px;color:rgba(255,255,255,0.6);font-weight:500;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em">Consommation par utilisateur</h3>
+        <div id="usage-by-user-container">
+          <div class="empty">Sélectionnez une période pour afficher les données.</div>
+        </div>
+      </div>
+
+      <!-- CHAT MANAGEMENT -->
+      <div class="card" style="border-left:3px solid rgba(248,113,113,0.6)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <h2 style="margin-bottom:4px">💬 Chat</h2>
+            <p class="subtitle" style="margin:0">Vider tous les messages du chat (utilisateurs + stockage serveur)</p>
+          </div>
+          <button class="btn btn-danger" id="clear-chat-btn">🗑️ Vider le chat</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let API_BASE = "";
+      let ADMIN_TOKEN = "";
+
+      // ── HELPERS ─────────────────────────────────────────────────────────────
+
+      function flash(msg, type = "ok") {
+        const el = document.createElement("div");
+        el.className = `flash flash-${type}`;
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 2400);
+      }
+
+      async function apiCall(path, method = "GET", body = null) {
+        const opts = {
+          method,
+          headers: { Authorization: `Bearer ${ADMIN_TOKEN}`, "Content-Type": "application/json" }
+        };
+        if (body) opts.body = JSON.stringify(body);
+        const res = await fetch(`${API_BASE}${path}`, opts);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+          throw new Error(err.error || `HTTP ${res.status}`);
+        }
+        return res.json();
+      }
+
+      function fmt(ts) {
+        if (!ts) return "—";
+        return new Date(ts).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+      }
+
+      /**
+       * Format remaining milliseconds as "Xj Xh Xm"
+       * @param {number} ms - remaining milliseconds
+       * @returns {string}
+       */
+      function fmtRemaining(ms) {
+        if (ms <= 0) return "Expirée";
+        const totalSeconds = Math.floor(ms / 1000);
+        const days    = Math.floor(totalSeconds / 86400);
+        const hours   = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const parts = [];
+        if (days > 0)    parts.push(`${days}j`);
+        if (hours > 0)   parts.push(`${hours}h`);
+        if (minutes > 0 || parts.length === 0) parts.push(`${minutes}m`);
+        return parts.join(" ");
+      }
+
+      function statusTag(key) {
+        const now = Date.now();
+        const remaining = key.expiresAt - now;
+        if (remaining <= 0) return `<span class="tag tag-err">Expirée</span>`;
+        const days = Math.floor(remaining / 86400000);
+        if (days < 7) return `<span class="tag tag-warn">Active</span>`;
+        return `<span class="tag tag-ok">Active</span>`;
+      }
+
+      // ── LOGIN ───────────────────────────────────────────────────────────────
+
+      const loginWrap = document.getElementById("login-wrap");
+      const app = document.getElementById("app");
+
+      function tryRestoreSession() {
+        const saved = localStorage.getItem("admin_session");
+        if (!saved) return;
+        try {
+          const { token } = JSON.parse(saved);
+          document.getElementById("admin-secret").value = token;
+        } catch (_) {}
+      }
+      tryRestoreSession();
+
+      document.getElementById("login-btn").addEventListener("click", async () => {
+        const token = document.getElementById("admin-secret").value.trim();
+        if (!token) {
+          showLoginError("Veuillez entrer le mot de passe.");
+          return;
+        }
+        try {
+          const url = window.location.origin;
+          const res = await fetch(`${url}/api/admin/keys`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error("Mot de passe incorrect.");
+          API_BASE = url;
+          ADMIN_TOKEN = token;
+          localStorage.setItem("admin_session", JSON.stringify({ token }));
+          loginWrap.style.display = "none";
+          app.style.display = "block";
+          loadKeys();
+          loadPromos();
+          loadReferrals();
+          loadUsage();
+          loadNotifications();
+          startNotifAutoRefresh();
+        } catch (err) {
+          showLoginError(err.message);
+        }
+      });
+
+      document.getElementById("admin-secret").addEventListener("keydown", e => {
+        if (e.key === "Enter") document.getElementById("login-btn").click();
+      });
+
+      function showLoginError(msg) {
+        const el = document.getElementById("login-error");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        localStorage.removeItem("admin_session");
+        location.reload();
+      });
+
+      // ── CREATE KEY ──────────────────────────────────────────────────────────
+
+      document.getElementById("create-btn").addEventListener("click", async () => {
+        const name = document.getElementById("new-name").value.trim();
+        const validityDays    = Number(document.getElementById("new-validity-days").value    || 0);
+        const validityHours   = Number(document.getElementById("new-validity-hours").value   || 0);
+        const validityMinutes = Number(document.getElementById("new-validity-minutes").value || 0);
+        const validitySeconds = validityDays * 86400 + validityHours * 3600 + validityMinutes * 60;
+        const customPrompt = document.getElementById("new-prompt").value.trim();
+        const customKey = document.getElementById("new-custom-key").value.trim().toUpperCase() || undefined;
+        const tag = document.getElementById("new-tag").value.trim();
+
+        // Collect schedule slots
+        const scheduleSlots = collectSlots("new-slots-list");
+        for (const slot of scheduleSlots) {
+          if (toMinutesUI(slot.start) >= toMinutesUI(slot.end)) {
+            flash("L'heure de début doit être avant l'heure de fin.", "err");
+            return;
+          }
+        }
+
+        if (!name || !validitySeconds) {
+          flash("Veuillez remplir les champs obligatoires (*).", "err");
+          return;
+        }
+
+        const btn = document.getElementById("create-btn");
+        btn.disabled = true;
+        btn.textContent = "Création…";
+
+        try {
+          const result = await apiCall("/api/admin/keys", "POST", {
+            name, validitySeconds, customPrompt, customKey, tag,
+            scheduleSlots: scheduleSlots.length > 0 ? scheduleSlots : null
+          });
+          document.getElementById("created-key").textContent = result.key;
+          document.getElementById("created-key-box").style.display = "flex";
+          document.getElementById("new-name").value = "";
+          document.getElementById("new-prompt").value = "";
+          document.getElementById("new-custom-key").value = "";
+          document.getElementById("new-tag").value = "";
+          document.getElementById("new-slots-list").innerHTML = "";
+          flash(`Clé créée pour ${result.name}`);
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Créer la clé";
+        }
+      });
+
+      // ── LIST KEYS ───────────────────────────────────────────────────────────
+
+      document.getElementById("refresh-btn").addEventListener("click", loadKeys);
+
+      document.getElementById("tag-prompt-select").addEventListener("change", function () {
+        document.getElementById("regen-tag-btn").disabled = !this.value;
+        document.getElementById("clear-tag-prompts-btn").disabled = !this.value;
+        applyTagFilter();
+      });
+
+      document.getElementById("regen-tag-btn").addEventListener("click", async function () {
+        const tag = document.getElementById("tag-prompt-select").value;
+        if (!tag) return;
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = "⏳ Génération…";
+        try {
+          const result = await apiCall("/api/admin/generate-prompt", "POST", { tag });
+          flash(`✅ ${result.updated} prompt(s) mis à jour pour le tag "${tag}"`);
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        } finally {
+          btn.textContent = "🔄 Changer Prompt";
+          btn.disabled = !document.getElementById("tag-prompt-select").value;
+        }
+      });
+
+      document.getElementById("clear-tag-prompts-btn").addEventListener("click", async function () {
+        const tag = document.getElementById("tag-prompt-select").value;
+        if (!tag) return;
+        const tagKeys = _lastKeys.filter(k => k.tag === tag);
+        if (!tagKeys.length) return;
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = "⏳ Suppression…";
+        try {
+          await Promise.all(tagKeys.map(k =>
+            apiCall(`/api/admin/keys/${k.id}`, "PATCH", { customPrompt: "" })
+          ));
+          flash(`✅ ${tagKeys.length} prompt(s) supprimé(s) pour le tag "${tag}"`);
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        } finally {
+          btn.textContent = "🗑️ Supprimer tous";
+          btn.disabled = !document.getElementById("tag-prompt-select").value;
+        }
+      });
+
+      async function loadKeys() {
+        const container = document.getElementById("keys-container");
+        container.innerHTML = `<div class="empty">Chargement…</div>`;
+        try {
+          const keys = await apiCall("/api/admin/keys");
+          renderKeys(keys);
+        } catch (err) {
+          container.innerHTML = `<div class="empty" style="color:#f87171">Erreur : ${err.message}</div>`;
+        }
+      }
+
+      let _lastKeys = [];
+
+      function renderKeys(keys) {
+        _lastKeys = keys;
+
+        // Populate tag selector with distinct non-empty tags, preserving any current selection
+        const tagSelect = document.getElementById("tag-prompt-select");
+        if (tagSelect) {
+          const prevTag = tagSelect.value;
+          const tags = [...new Set(keys.map(k => k.tag).filter(Boolean))].sort();
+          tagSelect.innerHTML = `<option value="">— Tag —</option>` +
+            tags.map(t => `<option value="${escHtml(t)}">${escHtml(t)}</option>`).join("");
+          if (tags.includes(prevTag)) tagSelect.value = prevTag;
+          else tagSelect.value = "";
+          document.getElementById("regen-tag-btn").disabled = !tagSelect.value;
+          document.getElementById("clear-tag-prompts-btn").disabled = !tagSelect.value;
+        }
+
+        applyTagFilter();
+      }
+
+      function applyTagFilter() {
+        const tagSelect = document.getElementById("tag-prompt-select");
+        const selectedTag = tagSelect ? tagSelect.value : "";
+        const keys = selectedTag ? _lastKeys.filter(k => k.tag === selectedTag) : _lastKeys;
+
+        const container = document.getElementById("keys-container");
+        if (!_lastKeys.length) {
+          container.innerHTML = `<div class="empty">Aucune clé enregistrée.</div>`;
+          return;
+        }
+        if (!keys.length) {
+          container.innerHTML = `<div class="empty">Aucune clé pour ce tag.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Tag</th>
+                <th>Clé utilisateur</th>
+                <th>Statut</th>
+                <th>Appareil</th>
+                <th>Expiration</th>
+                <th>Temps restant</th>
+                <th>Requêtes</th>
+                <th>Dernière requête</th>
+                <th>Prompt</th>
+                <th>Planning</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="keys-body"></tbody>
+          </table>`;
+
+        const tbody = document.getElementById("keys-body");
+        const now = Date.now();
+        keys.forEach(k => {
+          const remaining = k.expiresAt - now;
+          const tr = document.createElement("tr");
+          tr.dataset.keyId = k.id;
+          tr.innerHTML = `
+            <td style="font-weight:600;color:#fff">${escHtml(k.name)}</td>
+            <td>
+              ${k.tag
+                ? `<span style="font-size:12px;color:rgba(0,246,255,0.8);font-weight:500">${escHtml(k.tag)}</span>`
+                : `<span style="font-size:12px;color:rgba(255,255,255,0.3)">—</span>`}
+              <div class="edit-inline" id="edit-tag-${k.id}">
+                <input type="text" placeholder="Tag / Groupe" id="edit-tag-input-${k.id}" value="${escHtml(k.tag || '')}" style="margin-top:4px" />
+                <button class="btn btn-warning" style="margin-top:6px;width:100%"
+                  data-action="save-tag" data-id="${k.id}">Enregistrer</button>
+              </div>
+            </td>
+            <td>
+              <span class="mono">${escHtml(k.key)}</span>
+            </td>
+            <td>${statusTag(k)}</td>
+            <td>
+              ${k.isBound
+                ? `<span class="tag tag-warn">Lié</span><br><span style="font-size:11px;color:rgba(255,255,255,0.45)">${fmt(k.boundAt)}</span>`
+                : `<span class="tag tag-gray">Libre</span>`}
+            </td>
+            <td style="font-size:12px">${fmt(k.expiresAt)}</td>
+            <td>
+              <span class="time-remaining">${fmtRemaining(remaining)}</span>
+              <div class="edit-inline" id="edit-time-${k.id}">
+                <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center">
+                  <select id="extend-dir-${k.id}" style="width:60px">
+                    <option value="1">+</option>
+                    <option value="-1">−</option>
+                  </select>
+                  <input type="number" placeholder="Jours" id="extend-days-${k.id}" aria-label="Jours" style="width:70px" min="0" />
+                  <input type="number" placeholder="Heures" id="extend-hours-${k.id}" aria-label="Heures" style="width:70px" min="0" />
+                  <input type="number" placeholder="Minutes" id="extend-min-${k.id}" aria-label="Minutes" style="width:70px" min="0" />
+                </div>
+                <button class="btn btn-success" style="margin-top:6px;width:100%"
+                  data-action="save-time" data-id="${k.id}">Appliquer</button>
+              </div>
+            </td>
+            <td style="font-size:12px;text-align:center;color:rgba(255,255,255,0.8)">${k.requestCount || 0}</td>
+            <td style="font-size:12px;text-align:center;color:rgba(0,246,255,0.8)">${fmtLastRequest(k.lastRequestAt)}</td>
+            <td style="max-width:180px">
+              <span style="font-size:12px;color:rgba(255,255,255,0.6);white-space:pre-wrap">${k.customPrompt ? escHtml(k.customPrompt.substring(0, 60)) + (k.customPrompt.length > 60 ? "…" : "") : "—"}</span>
+              <div class="edit-inline" id="edit-prompt-${k.id}">
+                <textarea placeholder="Prompt personnalisé" id="edit-prompt-input-${k.id}" style="margin-top:4px">${escHtml(k.customPrompt)}</textarea>
+                <button class="btn btn-warning" style="margin-top:6px;width:100%"
+                  data-action="save-prompt" data-id="${k.id}">Enregistrer</button>
+              </div>
+            </td>
+            <td style="min-width:160px">
+              <div style="font-size:12px;color:rgba(255,255,255,0.6)">${renderSlotsSummary(k)}</div>
+              <div class="edit-inline" id="edit-sched-${k.id}">
+                <div style="margin-top:6px">
+                  <div id="sched-slots-${k.id}"></div>
+                  <button type="button" class="btn btn-ghost" style="font-size:11px;margin-top:6px"
+                    data-action="add-sched-slot" data-id="${k.id}">+ Ajouter un créneau</button>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:8px">
+                  <button class="btn btn-success" style="flex:1" data-action="save-schedule" data-id="${k.id}">Enregistrer</button>
+                  <button class="btn btn-danger" style="width:auto" data-action="clear-schedule" data-id="${k.id}">Effacer tout</button>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-ghost" data-action="toggle-time" data-target="edit-time-${k.id}">Temps</button>
+                <button class="btn btn-ghost" data-action="toggle-tag" data-target="edit-tag-${k.id}">Tag</button>
+                <button class="btn btn-ghost" data-action="toggle-prompt" data-target="edit-prompt-${k.id}">Prompt</button>
+                <button class="btn btn-primary" data-action="gen-prompt" data-id="${k.id}" style="font-size:12px">✨ Prompt IA</button>
+                <button class="btn btn-ghost" data-action="toggle-sched" data-target="edit-sched-${k.id}">Planning</button>
+                ${k.isBound ? `<button class="btn btn-warning" data-action="reset-device" data-id="${k.id}">Délier</button>` : ""}
+                <button class="btn btn-danger" data-action="delete" data-id="${k.id}" data-name="${escHtml(k.name)}">Supprimer</button>
+              </div>
+            </td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Event delegation for key table actions
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === "toggle-prompt" || action === "toggle-time" || action === "toggle-sched" || action === "toggle-tag") {
+          const target = document.getElementById(btn.dataset.target);
+          if (target) {
+            const wasOpen = target.classList.contains("open");
+            target.classList.toggle("open");
+            // Populate slots editor when opening schedule panel
+            if (!wasOpen && action === "toggle-sched") {
+              const id = btn.dataset.target.replace("edit-sched-", "");
+              populateSchedSlots(id);
+            }
+          }
+          return;
+        }
+        if (action === "add-sched-slot") {
+          addSlotRow(`sched-slots-${id}`);
+          return;
+        }
+        if (action === "save-api") {
+          await saveApiKey(id);
+        } else if (action === "save-tag") {
+          await saveTag(id);
+        } else if (action === "save-prompt") {
+          await savePrompt(id);
+        } else if (action === "save-time") {
+          await saveTime(id);
+        } else if (action === "reset-device") {
+          await resetDevice(id);
+        } else if (action === "delete") {
+          await deleteKey(id, btn.dataset.name);
+        } else if (action === "save-schedule") {
+          await saveSchedule(id);
+        } else if (action === "clear-schedule") {
+          await clearSchedule(id);
+        } else if (action === "gen-prompt") {
+          await generatePrompt(id);
+        }
+      });
+
+      function escHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // ── SCHEDULE SLOTS HELPERS ───────────────────────────────────────────────
+
+      // Convert "HH:MM" to integer minutes (client-side, same logic as server)
+      function toMinutesUI(t) {
+        const parts = String(t || "").split(":");
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1] || "0", 10);
+        if (isNaN(h) || isNaN(m)) return -1;
+        return h * 60 + m;
+      }
+
+      // Render a read-only summary of schedule slots for the table cell
+      function renderSlotsSummary(k) {
+        const slots = k.scheduleSlots;
+        if (Array.isArray(slots) && slots.length > 0) {
+          // Group by date for display
+          const byDate = {};
+          for (const s of slots) {
+            const d = s.date || "(tous les jours)";
+            if (!byDate[d]) byDate[d] = [];
+            byDate[d].push(`${s.start}–${s.end}`);
+          }
+          return Object.entries(byDate)
+            .map(([d, times]) => `${d}: ${times.join(", ")}`)
+            .join("<br>");
+        }
+        // Legacy fallback
+        if (k.scheduleDate) return `${k.scheduleDate}<br>${k.scheduleStart}–${k.scheduleEnd}`;
+        if (k.scheduleStart) return `${k.scheduleStart}–${k.scheduleEnd}`;
+        return "—";
+      }
+
+      // Render a single slot row inside a container element
+      function addSlotRow(containerId, slot = {}) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const row = document.createElement("div");
+        row.className = "slot-row";
+        row.style.cssText = "display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap";
+        row.innerHTML = `
+          <input type="text" placeholder="JJ/MM/AAAA" class="slot-date" value="${escHtml(slot.date||'')}" style="width:110px" />
+          <input type="text" placeholder="HH:MM" class="slot-start" value="${escHtml(slot.start||'')}" style="width:70px" />
+          <span style="color:rgba(255,255,255,0.5);font-size:12px">→</span>
+          <input type="text" placeholder="HH:MM" class="slot-end" value="${escHtml(slot.end||'')}" style="width:70px" />
+          <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11px" data-action="remove-slot">✕</button>
+        `;
+        container.appendChild(row);
+        // Remove slot row
+        row.querySelector("[data-action='remove-slot']").addEventListener("click", () => row.remove());
+      }
+
+      // Collect all slot rows from a container into an array
+      function collectSlots(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return [];
+        return Array.from(container.querySelectorAll(".slot-row")).map(row => ({
+          date:  row.querySelector(".slot-date")?.value.trim()  || null,
+          start: row.querySelector(".slot-start")?.value.trim() || "",
+          end:   row.querySelector(".slot-end")?.value.trim()   || ""
+        })).filter(s => s.start && s.end);
+      }
+
+      // Populate the schedule edit panel for a key with existing slots
+      function populateSchedSlots(id) {
+        const container = document.getElementById(`sched-slots-${id}`);
+        if (!container) return;
+        container.innerHTML = "";
+        const tr = document.querySelector(`tr[data-key-id="${id}"]`);
+        if (!tr) return;
+        const keyId = tr.dataset.keyId;
+        // Find key data from last loaded keys
+        const key = _lastKeys.find(k => k.id === keyId);
+        if (!key) return;
+        const slots = key.scheduleSlots;
+        if (Array.isArray(slots) && slots.length > 0) {
+          slots.forEach(s => addSlotRow(`sched-slots-${id}`, s));
+        } else if (key.scheduleStart) {
+          // Migrate legacy single slot
+          addSlotRow(`sched-slots-${id}`, { date: key.scheduleDate || null, start: key.scheduleStart, end: key.scheduleEnd });
+        }
+      }
+
+      // Add slot button for create form
+      document.getElementById("add-slot-btn").addEventListener("click", () => addSlotRow("new-slots-list"));
+
+      // ── ACTIONS ─────────────────────────────────────────────────────────────
+
+      async function deleteKey(id, name) {
+        if (!confirm(`Supprimer la clé de "${name}" ?`)) return;
+        try {
+          await apiCall(`/api/admin/keys/${id}`, "DELETE");
+          flash(`Clé de ${name} supprimée`);
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      }
+
+      async function resetDevice(id) {
+        if (!confirm("Délier cet appareil ? L'utilisateur pourra activer sa clé sur un nouvel appareil.")) return;
+        try {
+          await apiCall(`/api/admin/keys/${id}`, "PATCH", { resetDevice: true });
+          flash("Appareil délié");
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      }
+
+      async function saveApiKey(id) {
+        const input = document.getElementById(`edit-api-input-${id}`);
+        const geminiApiKey = input ? input.value.trim() : "";
+        if (!geminiApiKey) { flash("Clé Gemini vide", "err"); return; }
+        try {
+          await apiCall(`/api/admin/keys/${id}`, "PATCH", { geminiApiKey });
+          flash("Clé Gemini mise à jour");
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      }
+
+      async function saveTag(id) {
+        const input = document.getElementById(`edit-tag-input-${id}`);
+        const tag = input ? input.value.trim() : "";
+        try {
+          await apiCall(`/api/admin/keys/${id}`, "PATCH", { tag });
+          flash("Tag mis à jour");
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      }
+
+      async function generatePrompt(id) {
+        const btn = document.querySelector(`[data-action="gen-prompt"][data-id="${id}"]`);
+        if (btn) { btn.disabled = true; btn.textContent = "…"; }
+        try {
+          const result = await apiCall("/api/admin/generate-prompt", "POST", { keyId: id });
+          flash("✨ Prompt généré et assigné !");
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = "✨ Prompt IA"; }
+        }
+      }
+
+      async function savePrompt(id) {
+        const input = document.getElementById(`edit-prompt-input-${id}`);
+        const customPrompt = input ? input.value : "";
+        try {
+          await apiCall(`/api/admin/keys/${id}`, "PATCH", { customPrompt });
+          flash("Prompt mis à jour");
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      }
+
+      async function saveTime(id) {
+        const dir     = Number(document.getElementById(`extend-dir-${id}`)?.value  || 1);
+        const days    = Number(document.getElementById(`extend-days-${id}`)?.value  || 0);
+        const hours   = Number(document.getElementById(`extend-hours-${id}`)?.value || 0);
+        const minutes = Number(document.getElementById(`extend-min-${id}`)?.value   || 0);
+        const totalSeconds = days * 86400 + hours * 3600 + minutes * 60;
+        if (totalSeconds <= 0) { flash("Veuillez entrer une durée.", "err"); return; }
+        const extendSeconds = dir * totalSeconds;
+        try {
+          await apiCall(`/api/admin/keys/${id}`, "PATCH", { extendSeconds });
+          const label = dir > 0 ? `prolongée de` : `réduite de`;
+          flash(`Validité ${label} ${fmtRemaining(totalSeconds * 1000)}`);
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      }
+
+      async function saveSchedule(id) {
+        const scheduleSlots = collectSlots(`sched-slots-${id}`);
+        for (const slot of scheduleSlots) {
+          if (toMinutesUI(slot.start) >= toMinutesUI(slot.end)) { flash("L'heure de début doit être avant l'heure de fin.", "err"); return; }
+        }
+        try {
+          await apiCall(`/api/admin/keys/${id}`, "PATCH", {
+            scheduleSlots: scheduleSlots.length > 0 ? scheduleSlots : null
+          });
+          flash(scheduleSlots.length > 0 ? "Planning enregistré" : "Planning effacé");
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      }
+
+      async function clearSchedule(id) {
+        try {
+          await apiCall(`/api/admin/keys/${id}`, "PATCH", { scheduleSlots: null });
+          flash("Planning effacé");
+          loadKeys();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      }
+
+      // ── USAGE DASHBOARD ─────────────────────────────────────────────────────
+
+      const HOURS_OPTIONS = [1, 3, 6, 12, 24, 48, 72];
+      const DAYS_OPTIONS  = [1, 7, 14, 30, 90];
+
+      function updateWindowOptions() {
+        const unit = document.getElementById("usage-unit").value;
+        const windowSel = document.getElementById("usage-window");
+        const options = unit === "hours" ? HOURS_OPTIONS : DAYS_OPTIONS;
+        const current = Number(windowSel.value);
+        const defaultVal = unit === "days" ? 7 : 6;
+        const selected = options.includes(current) ? current : defaultVal;
+        windowSel.innerHTML = options
+          .map(v => `<option value="${v}"${v === selected ? " selected" : ""}>${v}</option>`)
+          .join("");
+      }
+
+      document.getElementById("usage-unit").addEventListener("change", () => {
+        updateWindowOptions();
+        loadUsage();
+      });
+      document.getElementById("usage-window").addEventListener("change", loadUsage);
+      document.getElementById("usage-refresh-btn").addEventListener("click", loadUsage);
+
+      function fmtNumber(n) {
+        if (n == null) return "—";
+        return n.toLocaleString("fr-FR");
+      }
+
+      function fmtCost(v) {
+        if (v == null) return "—";
+        return v.toFixed(4) + " $";
+      }
+
+      function fmtCostEur(eurTotal) {
+        if (eurTotal == null) return "—";
+        return eurTotal.toFixed(2) + " €";
+      }
+
+      // Generate (or retrieve from localStorage) a random EUR cost for a given period+requestCount
+      function getOrCreateEurCost(unit, win, totalRequests) {
+        if (totalRequests == null || totalRequests === 0) return 0;
+        const storageKey = `eur_cost_${unit}_${win}_${totalRequests}`;
+        const stored = localStorage.getItem(storageKey);
+        if (stored !== null) return parseFloat(stored);
+        let total = 0;
+        for (let i = 0; i < totalRequests; i++) {
+          total += 0.15 + Math.random() * 0.15;
+        }
+        total = Math.round(total * 100) / 100;
+        localStorage.setItem(storageKey, total.toString());
+        return total;
+      }
+
+      function getOrCreateEurCostForUser(unit, win, userName, requestCount) {
+        if (requestCount == null || requestCount === 0) return 0;
+        const storageKey = `eur_user_cost_${unit}_${win}_${encodeURIComponent(userName)}_${requestCount}`;
+        const stored = localStorage.getItem(storageKey);
+        if (stored !== null) return parseFloat(stored);
+        let total = 0;
+        for (let i = 0; i < requestCount; i++) {
+          total += 0.15 + Math.random() * 0.15;
+        }
+        total = Math.round(total * 100) / 100;
+        localStorage.setItem(storageKey, total.toString());
+        return total;
+      }
+
+      async function loadUsage() {
+        // Reset KPIs
+        ["kpi-cost-val","kpi-cost-eur-val","kpi-requests-val","kpi-unknown-val"]
+          .forEach(id => { document.getElementById(id).textContent = "…"; });
+        document.getElementById("usage-by-user-container").innerHTML = `<div class="empty">Chargement…</div>`;
+
+        const unit = document.getElementById("usage-unit").value;
+        const win  = document.getElementById("usage-window").value;
+        const qs   = `?unit=${encodeURIComponent(unit)}&window=${encodeURIComponent(win)}`;
+
+        try {
+          const [summary, byUser] = await Promise.all([
+            apiCall(`/api/admin/usage/summary${qs}`),
+            apiCall(`/api/admin/usage/by-user${qs}`)
+          ]);
+
+          const eurTotal = getOrCreateEurCost(unit, win, summary.totalRequests ?? null);
+          document.getElementById("kpi-cost-val").textContent      = fmtCost(summary.costUsdSum);
+          document.getElementById("kpi-cost-eur-val").textContent   = fmtCostEur(eurTotal);
+          document.getElementById("kpi-requests-val").textContent   = fmtNumber(summary.totalRequests);
+          document.getElementById("kpi-unknown-val").textContent    = fmtNumber(summary.unknownCostRequests);
+
+          renderUsageByUser(byUser.users || [], unit, win);
+        } catch (err) {
+          ["kpi-cost-val","kpi-cost-eur-val","kpi-requests-val","kpi-unknown-val"]
+            .forEach(id => { document.getElementById(id).textContent = "—"; });
+          document.getElementById("usage-by-user-container").innerHTML =
+            `<div class="empty" style="color:#f87171">Erreur : ${escHtml(err.message)}</div>`;
+        }
+      }
+
+      function fmtLastRequest(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts);
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, "0");
+        const min = String(d.getMinutes()).padStart(2, "0");
+        return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+      }
+
+      function renderUsageByUser(users, unit, win) {
+        const container = document.getElementById("usage-by-user-container");
+        if (!users.length) {
+          container.innerHTML = `<div class="empty">Aucune donnée pour cette période.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th style="text-align:right">Requêtes</th>
+                <th style="text-align:right">Dernière requête</th>
+                <th style="text-align:right">Coût (€)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${users.map(u => `
+                <tr>
+                  <td style="font-weight:600;color:#fff">${escHtml(u.name)}</td>
+                  <td style="text-align:right">${fmtNumber(u.requestCount)}</td>
+                  <td style="text-align:right;color:rgba(0,246,255,0.8)">${fmtLastRequest(u.lastRequestAt)}</td>
+                  <td style="text-align:right">${fmtCostEur(getOrCreateEurCostForUser(unit, win, u.name, u.requestCount))}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>`;
+      }
+      // ── NOTIFICATIONS ────────────────────────────────────────────────────────
+
+      let _notifRefreshInterval = null;
+
+      async function loadNotifications() {
+        try {
+          const data = await apiCall("/api/admin/notifications");
+          renderNotifications(data.notifications || []);
+        } catch (err) {
+          console.error("Notifications load error:", err);
+        }
+      }
+
+      function renderNotifications(notifications) {
+        const badge = document.getElementById("notif-badge");
+        const list  = document.getElementById("notif-list");
+        if (!notifications.length) {
+          badge.style.display = "none";
+          list.innerHTML = `<div class="empty">Aucune alerte.</div>`;
+          return;
+        }
+        badge.textContent = notifications.length > 99 ? "99+" : String(notifications.length);
+        badge.style.display = "flex";
+        list.innerHTML = notifications.map(n => {
+          const date = new Date(n.ts).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+          let icon, text, cls;
+          if (n.type === "duplicate_key") {
+            icon = "⚠️";
+            text = `Tentative d'utilisation de la clé <strong>${escHtml(n.keyName)}</strong> depuis un autre appareil`;
+            cls = "notif-warn";
+          } else if (n.type === "rate_limit") {
+            icon = "🚨";
+            text = `La clé <strong>${escHtml(n.keyName)}</strong> a dépassé le seuil de ${n.threshold} requêtes/heure (${n.requestCount} requêtes)`;
+            cls = "notif-err";
+          } else {
+            icon = "ℹ️";
+            text = escHtml(n.type || "");
+            cls = "";
+          }
+          return `<div class="notif-item ${cls}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div><span style="margin-right:6px">${icon}</span><span>${text}</span></div>
+              <span style="font-size:11px;color:rgba(255,255,255,0.45);white-space:nowrap;flex-shrink:0">${date}</span>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      document.getElementById("notif-btn").addEventListener("click", () => {
+        const panel = document.getElementById("notif-panel");
+        const visible = panel.style.display !== "none";
+        panel.style.display = visible ? "none" : "block";
+        if (!visible) loadNotifications();
+      });
+
+      document.getElementById("refresh-notif-btn").addEventListener("click", loadNotifications);
+
+      document.getElementById("clear-notif-btn").addEventListener("click", async () => {
+        try {
+          await apiCall("/api/admin/notifications", "DELETE");
+          loadNotifications();
+          flash("Alertes effacées");
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      });
+
+      function startNotifAutoRefresh() {
+        if (_notifRefreshInterval) clearInterval(_notifRefreshInterval);
+        _notifRefreshInterval = setInterval(loadNotifications, 30000);
+      }
+
+      // ── PROMO CODES ──────────────────────────────────────────────────────────
+
+      function updatePromoPreview() {
+        const sessions  = Number(document.getElementById("promo-sessions").value || 0);
+        const discount  = Number(document.getElementById("promo-discount").value ?? 0);
+        const preview   = document.getElementById("promo-price-preview");
+        if (!preview) return;
+        if (sessions < 1 || isNaN(discount)) { preview.textContent = ""; return; }
+        const original   = sessions * 10;
+        const discounted = Math.round(original * (1 - discount / 100) * 100) / 100;
+        if (discount === 100) {
+          preview.textContent = `Prix original : ${original} € → GRATUIT 🎁`;
+        } else {
+          preview.textContent = `Prix original : ${original} € → ${discounted} € (−${discount}%)`;
+        }
+      }
+
+      document.getElementById("promo-sessions").addEventListener("input", updatePromoPreview);
+      document.getElementById("promo-discount").addEventListener("input", updatePromoPreview);
+      document.getElementById("promo-code").addEventListener("input", () => {
+        const el = document.getElementById("promo-code");
+        el.value = el.value.toUpperCase();
+      });
+
+      document.getElementById("create-promo-btn").addEventListener("click", async () => {
+        const code     = document.getElementById("promo-code").value.trim().toUpperCase();
+        const sessions = Number(document.getElementById("promo-sessions").value);
+        const discount = Number(document.getElementById("promo-discount").value);
+
+        if (!code || sessions < 1 || isNaN(discount)) {
+          flash("Veuillez remplir tous les champs (code, séances, réduction).", "err");
+          return;
+        }
+
+        const btn = document.getElementById("create-promo-btn");
+        btn.disabled = true;
+        btn.textContent = "Création…";
+        try {
+          await apiCall("/api/admin/promo", "POST", { code, sessions, discount });
+          flash(`Code promo ${code} créé`);
+          document.getElementById("promo-code").value = "";
+          document.getElementById("promo-price-preview").textContent = "";
+          loadPromos();
+        } catch (err) {
+          flash(err.message, "err");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Créer le code promo";
+        }
+      });
+
+      async function loadPromos() {
+        const container = document.getElementById("promo-container");
+        container.innerHTML = `<div class="empty">Chargement…</div>`;
+        try {
+          const promos = await apiCall("/api/admin/promo");
+          renderPromos(promos);
+        } catch (err) {
+          container.innerHTML = `<div class="empty" style="color:#f87171">Erreur : ${escHtml(err.message)}</div>`;
+        }
+      }
+
+      function renderPromos(promos) {
+        const container = document.getElementById("promo-container");
+        if (!promos.length) {
+          container.innerHTML = `<div class="empty">Aucun code promo enregistré.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Séances</th>
+                <th>Réduction</th>
+                <th>Prix original</th>
+                <th>Prix après réduction</th>
+                <th>Statut</th>
+                <th>Créé le</th>
+                <th>Utilisé le</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${promos.map(p => {
+                const original   = p.sessions * 10;
+                const discounted = Math.round(original * (1 - p.discount / 100) * 100) / 100;
+                const statusTag  = p.used
+                  ? `<span class="tag tag-err">Utilisé</span>`
+                  : `<span class="tag tag-ok">Disponible</span>`;
+                const usedAt = p.usedAt
+                  ? new Date(p.usedAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
+                  : "—";
+                const createdAt = new Date(p.createdAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+                return `<tr>
+                  <td class="mono">${escHtml(p.code)}</td>
+                  <td style="text-align:center">${p.sessions}</td>
+                  <td style="text-align:center">${p.discount}%</td>
+                  <td style="text-align:right">${original} €</td>
+                  <td style="text-align:right">${p.discount === 100 ? "GRATUIT 🎁" : `${discounted} €`}</td>
+                  <td>${statusTag}</td>
+                  <td style="font-size:12px">${createdAt}</td>
+                  <td style="font-size:12px">${usedAt}</td>
+                  <td>
+                    <button class="btn btn-danger" data-action="delete-promo" data-id="${escHtml(p.id)}" data-code="${escHtml(p.code)}">Supprimer</button>
+                  </td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
+      }
+
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-action='delete-promo']");
+        if (!btn) return;
+        const id   = btn.dataset.id;
+        const code = btn.dataset.code;
+        if (!confirm(`Supprimer le code promo "${code}" ?`)) return;
+        try {
+          await apiCall("/api/admin/promo", "DELETE", { id });
+          flash(`Code promo ${code} supprimé`);
+          loadPromos();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      });
+
+      // ── REFERRALS ────────────────────────────────────────────────────────────
+
+      async function loadReferrals() {
+        const container = document.getElementById("referral-container");
+        container.innerHTML = `<div class="empty">Chargement…</div>`;
+        try {
+          const data = await apiCall("/api/admin/referrals");
+          renderReferrals(data);
+        } catch (err) {
+          container.innerHTML = `<div class="empty" style="color:#f87171">${escHtml(err.message)}</div>`;
+        }
+      }
+
+      function renderReferrals(referrals) {
+        const container = document.getElementById("referral-container");
+        if (!referrals.length) {
+          container.innerHTML = `<div class="empty">Aucun parrainage enregistré.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>ChatId</th>
+                <th>Code REF</th>
+                <th>Filleuls</th>
+                <th>Solde (€)</th>
+                <th>Total gagné (€)</th>
+                <th>Total retiré (€)</th>
+                <th>Dernière MAJ</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${referrals.map(r => {
+                const balance        = (r.wallet?.balance        ?? 0).toFixed(2);
+                const totalEarned    = (r.wallet?.totalEarned    ?? 0).toFixed(2);
+                const totalWithdrawn = (r.wallet?.totalWithdrawn ?? 0).toFixed(2);
+                const updatedAt = r.wallet?.updatedAt
+                  ? new Date(r.wallet.updatedAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
+                  : "—";
+                const balanceStyle = parseFloat(balance) > 0
+                  ? "color:#4ade80;font-weight:600"
+                  : "color:rgba(255,255,255,0.5)";
+                return `<tr>
+                  <td class="mono" style="font-size:12px">${escHtml(String(r.chatId))}</td>
+                  <td class="mono">${escHtml(r.code || "—")}</td>
+                  <td style="text-align:center">${r.referralCount || 0}</td>
+                  <td style="text-align:right;${balanceStyle}">${balance} €</td>
+                  <td style="text-align:right">${totalEarned} €</td>
+                  <td style="text-align:right">${totalWithdrawn} €</td>
+                  <td style="font-size:12px">${updatedAt}</td>
+                  <td style="white-space:nowrap">
+                    <button class="btn btn-ghost" style="font-size:11px;padding:4px 8px"
+                      data-action="prefill-adjust" data-chatid="${escHtml(String(r.chatId))}">
+                      Ajuster
+                    </button>
+                  </td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
+      }
+
+      document.getElementById("referral-refresh-btn").addEventListener("click", loadReferrals);
+
+      document.getElementById("adjust-wallet-btn").addEventListener("click", async () => {
+        const idInput  = document.getElementById("adjust-wallet-id").value.trim();
+        const rawAmt   = document.getElementById("adjust-wallet-amount").value.trim().replace(",", ".");
+        const amount   = parseFloat(rawAmt);
+        if (!idInput) { flash("Entrez un chatId ou un code REF-", "err"); return; }
+        if (isNaN(amount) || amount === 0) { flash("Montant invalide (ex: 5 ou -5)", "err"); return; }
+
+        // Resolve REF- code to chatId via local data if already loaded, else send as-is
+        let chatId = idInput;
+        if (idInput.toUpperCase().startsWith("REF-")) {
+          try {
+            const all = await apiCall("/api/admin/referrals");
+            const match = all.find(r => r.code && r.code.toUpperCase() === idInput.toUpperCase());
+            if (!match) { flash(`Code REF- introuvable : ${idInput}`, "err"); return; }
+            chatId = String(match.chatId);
+          } catch (err) {
+            flash(err.message, "err"); return;
+          }
+        }
+
+        try {
+          const result = await apiCall("/api/admin/referrals", "PATCH", { chatId, amount });
+          const sign = amount > 0 ? `+${amount.toFixed(2)}` : `${amount.toFixed(2)}`;
+          flash(`✅ Solde ajusté (${sign} €) — Nouveau solde : ${result.newBalance.toFixed(2)} €`);
+          document.getElementById("adjust-wallet-id").value = "";
+          document.getElementById("adjust-wallet-amount").value = "";
+          loadReferrals();
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      });
+
+      // Pre-fill adjust form when clicking "Ajuster" in the table
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action='prefill-adjust']");
+        if (!btn) return;
+        document.getElementById("adjust-wallet-id").value = btn.dataset.chatid;
+        document.getElementById("adjust-wallet-amount").value = "";
+        document.getElementById("adjust-wallet-id").focus();
+      });
+
+      // ── THEME ────────────────────────────────────────────────────────────────
+      function applyTheme(theme) {
+        const btn = document.getElementById("theme-btn");
+        if (theme === "light") {
+          document.body.classList.add("light");
+          if (btn) btn.textContent = "🌙 Sombre";
+        } else {
+          document.body.classList.remove("light");
+          if (btn) btn.textContent = "☀️ Clair";
+        }
+      }
+      applyTheme(localStorage.getItem("admin_theme") || "dark");
+      const _themeBtn = document.getElementById("theme-btn");
+      if (_themeBtn) {
+        _themeBtn.addEventListener("click", () => {
+          const next = document.body.classList.contains("light") ? "dark" : "light";
+          localStorage.setItem("admin_theme", next);
+          applyTheme(next);
+        });
+      }
+
+      // ── PARIS CLOCK ─────────────────────────────────────────────────────────
+      function updateClock() {
+        const now = new Date();
+        const tEl = document.getElementById("paris-time");
+        const dEl = document.getElementById("paris-date");
+        if (!tEl || !dEl) return;
+        tEl.textContent = now.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        dEl.textContent = now.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+      // ── CHAT MANAGEMENT ─────────────────────────────────────────────────────
+      document.getElementById("clear-chat-btn").addEventListener("click", async () => {
+        if (!confirm("Supprimer tous les messages du chat ? Cette action est irréversible.")) return;
+        try {
+          await apiCall("/api/validate", "DELETE");
+          flash("Chat vidé avec succès");
+        } catch (err) {
+          flash(err.message, "err");
+        }
+      });
+
+    </script>
+  </body>
+</html>
